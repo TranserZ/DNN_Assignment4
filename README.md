@@ -1,0 +1,130 @@
+# Assignment 4: News Topic Classification (AG News)
+
+AG News 기사를 4개 주제(World / Sports / Business / Sci/Tech)로 분류하는 과제.
+과제 내용은 [Docs/Information/Assignment_Explanation.md](Docs/Information/Assignment_Explanation.md)에 정리되어 있다.
+
+## 디렉토리 구조
+
+```
+Assignment 4/
+├── Docs/
+│   ├── Information/
+│   │   ├── Assignment 4 _ News topic classification.pdf
+│   │   └── Assignment_Explanation.md
+│   └── Backup/
+│       └── transformer.py
+├── Data/
+│   ├── train.csv / validation.csv / test.csv
+│   ├── data_check.py
+│   ├── plot_data_check.py
+│   ├── DataAnalysis.md
+│   └── Analysis/           (data_check.py 결과: class_counts.csv, lengths.csv, summary.json 등)
+│       └── Figure/         (data_*.png)
+├── Experiment/
+│   ├── Code/
+│   │   ├── evaluate.py
+│   │   ├── Experiment_1/
+│   │   │   └── train_transformer.py
+│   │   ├── Experiment_2/
+│   │   └── Experiment_3/
+│   └── Results/
+│       ├── Experiment_1/
+│       │   ├── Data/       (summary.csv, {설정 이름}/ 폴더. 현재: lab_5epoch/)
+│       │   ├── Figure/     ({설정 이름}_curve.png, {설정 이름}_confusion.png)
+│       │   └── Code/
+│       │       └── plot_experiment1.py
+│       ├── Experiment_2/   (Experiment_1과 같은 구조)
+│       └── Experiment_3/   (Experiment_1과 같은 구조)
+├── History/
+├── Submission/
+├── requirements.txt
+├── .gitignore
+└── README.md
+```
+
+## 각 폴더 / 파일의 목적
+
+| 경로 | 목적 |
+|---|---|
+| `Docs/Information/` | 과제 자료 모음. 직접 수정하지 않는다. |
+| `Docs/Information/Assignment 4 _ News topic classification.pdf` | 과제 원본 설명 |
+| `Docs/Information/Assignment_Explanation.md` | 과제 PDF를 핵심만, 이해하기 쉽게 정리한 문서 |
+| `Docs/Backup/` | 원본 코드 백업. 직접 수정하지 않는다. |
+| `Docs/Backup/transformer.py` | 수업 lab10(week13) 코드 원본. IMDb 감성 분류용 Transformer이며, 실험 1의 출발점이다. |
+| `Data/` | AG News 데이터. train / validation / test csv (컬럼 `text`, `label`). 모든 실험이 이 split을 공유한다. validation은 원본 train의 10%를 클래스 비율 유지(stratified), seed 42로 분리했다. |
+| `Data/DataAnalysis.md` | 데이터 심층 분석 결과 (길이, 잡음, 출처 태그, 단어 사전, 클래스 간 유사도, 중복 등)와 실험에 반영할 결정 사항 |
+| `Experiment/Code/evaluate.py` | 1단계. 실험 1~3 공통 채점·저장 함수. `evaluate()`는 클래스별 P/R/F1, accuracy, macro/weighted 평균, confusion matrix를 계산하고, `save_run()`은 설정 1개의 결과를 아래 형식으로 저장한다. |
+| `Data/data_check.py` | 0단계. 데이터 다운로드 → 분할 → `Data/`에 저장, 분석 수치를 `Data/Analysis/`에 저장 |
+| `Data/plot_data_check.py` | 0단계 분석 그래프 (`Data/Analysis/Figure/data_*.png`) 생성 |
+| `Data/Analysis/` | 0단계 분석 수치(csv, json)와 그림(`Figure/`) |
+| `Experiment/Code/Experiment_1/train_transformer.py` | 실험 1. 수업 Transformer를 AG News 4클래스로 학습한다. 맨 위의 `SETTING` 이름과 설정값만 바꿔 baseline과 수정안을 돌린다. 학습은 최대 15 epoch + early stopping(patience 2)이다. `SMOKE=1`을 붙이면 train 2,000개, 1 epoch로 동작만 확인하고 결과는 임시 폴더에 저장한다. |
+| `Experiment/Results/Experiment_1/Data/lab_5epoch/` | 참고 기록. 수업 설정 그대로(5 epoch 고정)의 결과이며 test acc는 90.89%다. 덜 학습된 상태라 비교 기준(baseline)으로는 쓰지 않는다. |
+| `requirements.txt` | 사용한 패키지 버전 |
+| `Experiment/Results/Experiment_1/Code/plot_experiment1.py` | 실험 1 그림. 설정별 학습 곡선(`{설정}_curve.png`)과 test confusion matrix(`{설정}_confusion.png`)를 그린다. |
+| `Experiment/Code/Experiment_N/` | 실험 N의 코드. 여러 설정값(하이퍼파라미터, 구조 등)을 테스트하는 코드를 저장한다. |
+| `Experiment/Results/Experiment_N/Data/` | 실험 N의 결과 데이터 (학습 로그, 지표 수치 등) |
+| `Experiment/Results/Experiment_N/Figure/` | 실험 N의 그림, 그래프, 표 |
+| `Experiment/Results/Experiment_N/Code/` | `Data/`의 결과로 `Figure/`를 만드는 코드 |
+| `History/` | 날짜별 시행착오 기록. 파일 이름은 `YYYY-MM-DD.md` |
+| `Submission/` | 최종 제출 파일 모음 (노트북, 코드, 제출용 README). 보고서는 넣지 않는다. |
+| `README.md` | 이 문서. 디렉토리 구조와 각 파일의 설명 |
+
+## 실험 결과 저장 형식 (`save_run()`)
+설정 1개를 돌릴 때마다 아래 파일이 생긴다.
+
+```
+Experiment/Results/Experiment_N/Data/
+├── summary.csv            ← 모든 설정을 한 줄씩 모은 비교표 (val/test accuracy, macro F1, 클래스별 test F1)
+└── {설정 이름}/
+    ├── config.json        ← 하이퍼파라미터
+    ├── history.csv        ← epoch별 train/val loss, acc (학습하는 실험만)
+    ├── metrics_val.csv    ← 클래스별 P/R/F1 + macro/weighted 평균 + accuracy (validation)
+    ├── metrics_test.csv   ← 같은 내용 (test)
+    ├── confusion_val.csv  ← 4x4 confusion matrix (행 = 정답, 열 = 예측)
+    └── confusion_test.csv
+```
+
+- 설정은 **validation 점수로 고르고**, 보고서에는 test 점수를 쓴다.
+- 같은 설정 이름으로 다시 저장하면 이전 결과를 덮어쓰고, `summary.csv`의 해당 줄도 교체된다.
+- 그림(학습 곡선, confusion matrix)은 `Experiment/Results/Experiment_N/Code/`의 스크립트가 이 csv로 그린다.
+
+## 실험 구성
+
+| 실험 | 내용 | 모델 |
+|---|---|---|
+| Experiment_1 | 수업 Transformer를 baseline으로 두고, 수정안 2개 이상을 ablation으로 비교 | lab10 Transformer |
+| Experiment_2 | 학습 없이 빈칸 채우기(PET) 방식으로 분류 | `bert-large-uncased` |
+| Experiment_3 | BERT fine-tuning (pooling, 추가 모듈 설계) | `bert-base-uncased` 또는 `bert-large-uncased` |
+
+## 실행 방법
+
+### 환경 준비 (새 컴퓨터)
+- Python 3.12에서 사용했다. 패키지 버전은 `requirements.txt`에 있다.
+- torch는 원래 CPU 빌드다. GPU가 있으면 pytorch.org 안내대로 CUDA 빌드를 설치한다.
+
+```bash
+git clone https://github.com/TranserZ/DNN_Assignment4.git
+cd DNN_Assignment4
+python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python Experiment/Code/evaluate.py                    # 환경 확인 (검증 3개 통과하면 OK)
+```
+
+- `Data/*.csv`는 저장소에 포함되어 있어 바로 쓸 수 있다.
+  - `python Data/data_check.py`로 다시 만들어도 같은 split이 나온다 (seed 42).
+
+### 명령어
+아래 명령은 저장소 최상위(Assignment 4) 폴더에서 실행한다.
+
+```bash
+python Data/data_check.py                                         # 데이터 분할/저장 + 분석 수치 (약 2분)
+python Data/plot_data_check.py                                    # 분석 그래프
+python Experiment/Code/evaluate.py                                # 채점 함수 검증 (파일을 만들지 않음)
+python Experiment/Code/Experiment_1/train_transformer.py          # 실험 1 학습 (SETTING 값으로 결과 폴더 이름 결정)
+python Experiment/Results/Experiment_1/Code/plot_experiment1.py   # 실험 1 그림
+```
+
+## 진행 규칙
+- 실험 결과는 실험 번호별 `Results/Experiment_N/` 아래에 저장한다.
+- 하루 작업이 끝나면 `History/YYYY-MM-DD.md`에 한 일, 시행착오, 다음 할 일을 기록한다.
+- 마감: 2026-12-10

@@ -1,0 +1,218 @@
+{
+  "bert_unk_rate_train_%": 0.0,
+  "truncated_%_train": {
+    "lab_tokens>32": 87.93,
+    "lab_tokens>48": 38.23,
+    "lab_tokens>64": 8.72,
+    "lab_tokens>96": 2.13,
+    "lab_tokens>128": 0.48,
+    "bert_tokens>64": 15.32,
+    "bert_tokens>96": 2.97,
+    "bert_tokens>128": 0.77,
+    "bert_tokens>256": 0.05
+  },
+  "noise_extra_token_share_%": 5.59,
+  "top30_lab_tokens_raw": [
+    [
+      ".",
+      203740
+    ],
+    [
+      "the",
+      185053
+    ],
+    [
+      ",",
+      149114
+    ],
+    [
+      "-",
+      125296
+    ],
+    [
+      "to",
+      108739
+    ],
+    [
+      "a",
+      102167
+    ],
+    [
+      "of",
+      88789
+    ],
+    [
+      "in",
+      86743
+    ],
+    [
+      ";",
+      78874
+    ],
+    [
+      "and",
+      62766
+    ],
+    [
+      "s",
+      55768
+    ],
+    [
+      "on",
+      51905
+    ],
+    [
+      "for",
+      45592
+    ],
+    [
+      "#",
+      42559
+    ],
+    [
+      "39",
+      40054
+    ],
+    [
+      "(",
+      37053
+    ],
+    [
+      ")",
+      36761
+    ],
+    [
+      "'",
+      29072
+    ],
+    [
+      "that",
+      25359
+    ],
+    [
+      "\\",
+      24378
+    ],
+    [
+      "with",
+      24003
+    ],
+    [
+      "&",
+      23893
+    ],
+    [
+      "as",
+      22808
+    ],
+    [
+      "at",
+      22551
+    ],
+    [
+      "its",
+      19927
+    ],
+    [
+      "is",
+      19871
+    ],
+    [
+      ":",
+      19311
+    ],
+    [
+      "new",
+      19275
+    ],
+    [
+      "/",
+      19053
+    ],
+    [
+      "by",
+      18855
+    ]
+  ],
+  "train_docs_with_paren_tag_%": 29.83,
+  "tag_rule_any(count>=30)": {
+    "rule_tags": 53,
+    "val_coverage_%": 24.71,
+    "accuracy_on_covered_%": 53.52
+  },
+  "tag_rule_pure(count>=30,purity>=90)": {
+    "rule_tags": 27,
+    "val_coverage_%": 3.57,
+    "accuracy_on_covered_%": 98.6
+  },
+  "train_vocab_types": 62745,
+  "train_hapax_types_%": 32.4,
+  "shared_word_count(both>=30%)": {
+    "World-Sports": 126,
+    "World-Business": 159,
+    "World-Sci/Tech": 120,
+    "Sports-Business": 69,
+    "Sports-Sci/Tech": 102,
+    "Business-Sci/Tech": 261
+  },
+  "dup_exact": {
+    "train_extra_copies": 0,
+    "train_conflicting_label_groups": 0,
+    "conflict_pairs": {},
+    "validation_in_train": 0,
+    "test_in_train": 0,
+    "test_in_train_same_label": 0,
+    "test_extra_copies": 0
+  },
+  "dup_normalized": {
+    "train_extra_copies": 306,
+    "train_conflicting_label_groups": 49,
+    "conflict_pairs": {
+      "Business-Sci/Tech": 34,
+      "World-Business": 8,
+      "World-Sci/Tech": 4,
+      "World-Sports": 3
+    },
+    "validation_in_train": 71,
+    "test_in_train": 40,
+    "test_in_train_same_label": 36,
+    "test_extra_copies": 1
+  },
+  "bert_single_token_words": {
+    "world": true,
+    "politics": true,
+    "international": true,
+    "global": true,
+    "war": true,
+    "government": true,
+    "sports": true,
+    "sport": true,
+    "game": true,
+    "football": true,
+    "athletics": true,
+    "business": true,
+    "economy": true,
+    "finance": true,
+    "money": true,
+    "market": true,
+    "company": true,
+    "technology": true,
+    "science": true,
+    "tech": true,
+    "computer": true,
+    "internet": true,
+    "software": true,
+    "computing": true
+  },
+  "bert_vocab_size": 30522,
+  "sizes": {
+    "train": 108000,
+    "validation": 12000,
+    "test": 7600
+  },
+  "char_len_train": {
+    "min": 100,
+    "median": 232.0,
+    "max": 1012
+  }
+}
