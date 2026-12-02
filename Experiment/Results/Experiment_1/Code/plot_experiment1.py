@@ -100,7 +100,96 @@ def plot_confusion(run):
     save(fig, f"{run.name}_confusion.png")
 
 
+# ----------------------------------------------------------------------
+# 설정 비교 (summary.csv). lab_5epoch는 학습 길이가 달라서 비교에서 뺀다.
+# ----------------------------------------------------------------------
+SEEDS = ["baseline", "baseline_seed1", "baseline_seed2"]           # seed만 다른 baseline = 잡음 폭
+GROUPS = [("A. text cleaning", ["clean"]),
+          ("B. vocabulary size", ["vocab_10k", "vocab_30k", "vocab_50k"]),
+          ("C. pooling", ["pool_max", "pool_cls", "pool_attn"])]
+DIV_NEG, DIV_MID, DIV_POS = "#ec4647", "#efefef", "#257de0"        # diverging: red - gray - blue
+
+
+def plot_comparison(summary):
+    """설정별 val / test accuracy. 회색 띠 = seed 3개 baseline의 최소~최대, 실선 = baseline(seed 42)"""
+    s = summary.set_index("setting")
+    order = [x for _, names in GROUPS for x in names if x in s.index]
+    if "baseline" not in s.index or not order:
+        return
+    rows = ["baseline"] + order
+    y = np.arange(len(rows))[::-1]
+    seeds = [x for x in SEEDS if x in s.index]
+    fig, axes = plt.subplots(1, 2, figsize=(11, 0.42 * len(rows) + 1.4), sharey=True)
+    for ax, col, title in [(axes[0], "val_acc", "Validation accuracy (%)"),
+                           (axes[1], "test_acc", "Test accuracy (%)")]:
+        v = s.loc[rows, col] * 100
+        base = s.loc["baseline", col] * 100
+        if len(seeds) > 1:
+            lo, hi = s.loc[seeds, col].min() * 100, s.loc[seeds, col].max() * 100
+            ax.axvspan(lo, hi, color=GRID, alpha=0.7, linewidth=0,
+                       label=f"baseline seed range ({len(seeds)} seeds)")
+        ax.axvline(base, color=MUTED, linewidth=1)
+        ax.hlines(y, base, v, color=AXIS, linewidth=2)
+        ax.plot(v, y, "o", color=TRAIN_COLOR, markersize=8, markeredgecolor=SURFACE, markeredgewidth=2)
+        for yi, vi in zip(y, v):
+            ax.annotate(f"{vi:.2f}", (vi, yi), xytext=(0, 9), textcoords="offset points",
+                        ha="center", fontsize=8.5, color=INK2)
+        pad = max(0.3, (v.max() - v.min()) * 0.25)
+        ax.set(title=title, xlim=(v.min() - pad, v.max() + pad))
+        ax.grid(axis="y", visible=False)
+    if len(seeds) > 1:                                              # 범례는 그림 아래 (점을 가리지 않게)
+        fig.legend(*axes[0].get_legend_handles_labels(), loc="lower center", ncol=1, fontsize=8.5,
+                   bbox_to_anchor=(0.5, -0.04))
+    axes[0].set_yticks(y, rows)
+    # 그룹 구분선
+    pos = 1
+    for name, names in GROUPS:
+        n = sum(x in s.index for x in names)
+        if n:
+            for ax in axes:
+                ax.axhline(y[pos] + 0.5, color=GRID, linewidth=1)
+            axes[0].annotate(name, (0, y[pos] + 0.5), xycoords=("axes fraction", "data"),
+                             xytext=(4, -2), textcoords="offset points", va="top", fontsize=8, color=MUTED)
+            pos += n
+    fig.suptitle("Experiment 1: each modification vs baseline (one change at a time)", fontsize=11, color=INK2)
+    save(fig, "comparison_accuracy.png")
+
+
+def plot_f1_delta(summary):
+    """클래스별 test F1 변화량 (설정 - baseline, %p). 파랑 = 좋아짐, 빨강 = 나빠짐"""
+    s = summary.set_index("setting")
+    order = [x for x in SEEDS[1:] if x in s.index] + [x for _, names in GROUPS for x in names if x in s.index]
+    if "baseline" not in s.index or not order:
+        return
+    cols = [f"test_f1_{n}" for n in ["World", "Sports", "Business", "Sci/Tech"]] + ["test_macro_f1"]
+    delta = (s.loc[order, cols] - s.loc["baseline", cols]) * 100
+    lim = max(0.5, np.abs(delta.values).max())
+    cmap = LinearSegmentedColormap.from_list("div", [DIV_NEG, DIV_MID, DIV_POS])
+    fig, ax = plt.subplots(figsize=(7.2, 0.42 * len(order) + 1.6))
+    im = ax.imshow(delta.values, cmap=cmap, vmin=-lim, vmax=lim, aspect="auto")
+    for i in range(delta.shape[0]):
+        for j in range(delta.shape[1]):
+            ax.text(j, i, f"{delta.values[i, j]:+.2f}", ha="center", va="center", fontsize=9, color=INK)
+    ax.set_xticks(range(len(cols)), ["World", "Sports", "Business", "Sci/Tech", "macro"])
+    ax.set_yticks(range(len(order)), order)
+    ax.grid(False)
+    for sp in ax.spines.values():
+        sp.set_visible(False)
+    n_seed = sum(x in SEEDS for x in order)
+    if 0 < n_seed < len(order):                                     # seed 줄(= 잡음 폭)과 수정안 줄 구분
+        ax.axhline(n_seed - 0.5, color=INK2, linewidth=1.5)
+    ax.set_title("Test F1 change vs baseline (%p)")
+    cbar = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
+    cbar.outline.set_visible(False)
+    cbar.set_label("F1 change (%p)", color=INK2)
+    save(fig, "comparison_f1_delta.png")
+
+
 for run in sorted(p for p in DATA.iterdir() if (p / "history.csv").exists()):
     config = json.loads((run / "config.json").read_text())
     plot_curve(run, config)
     plot_confusion(run)
+
+summary = pd.read_csv(DATA / "summary.csv")
+plot_comparison(summary)
+plot_f1_delta(summary)

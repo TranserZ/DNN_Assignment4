@@ -30,6 +30,11 @@ save_run(exp, setting, config, val_true, val_pred, test_true, test_pred, history
 import json
 from pathlib import Path
 
+try:
+    import fcntl                                                     # 파일 잠금 (Windows에는 없음)
+except ImportError:
+    fcntl = None
+
 import numpy as np
 import pandas as pd
 from sklearn.metrics import confusion_matrix, precision_recall_fscore_support
@@ -103,10 +108,14 @@ def save_run(exp, setting, config, val_true, val_pred, test_true=None, test_pred
                 row[f"test_f1_{name}"] = res["table"].loc[name, "f1"]
 
     summary_path = data_dir / "summary.csv"
-    summary = pd.read_csv(summary_path) if summary_path.exists() else pd.DataFrame(columns=["setting"])
-    summary = summary[summary.setting != setting]                    # 같은 이름이면 예전 줄 삭제
-    summary = pd.concat([summary, pd.DataFrame([row])], ignore_index=True)
-    summary.to_csv(summary_path, index=False)
+    # 여러 설정을 동시에 돌릴 때 summary.csv를 동시에 고치지 않도록 잠근다 (Linux/macOS)
+    with open(data_dir / ".summary.lock", "w") as lock:
+        if fcntl is not None:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+        summary = pd.read_csv(summary_path) if summary_path.exists() else pd.DataFrame(columns=["setting"])
+        summary = summary[summary.setting != setting]                # 같은 이름이면 예전 줄 삭제
+        summary = pd.concat([summary, pd.DataFrame([row])], ignore_index=True)
+        summary.to_csv(summary_path, index=False)
 
     if verbose:
         print(f"\n저장: {out}")
@@ -148,7 +157,8 @@ if __name__ == "__main__":
             save_run(1, s, {"lr": 3e-4}, y_true, y_pred, y_true, y_pred, history=hist,
                      root=Path(tmp), verbose=False)
         data = Path(tmp) / "Experiment_1" / "Data"
-        files = sorted(p.relative_to(data).as_posix() for p in data.rglob("*") if p.is_file())
+        files = sorted(p.relative_to(data).as_posix() for p in data.rglob("*")
+                       if p.is_file() and not p.name.startswith("."))          # .summary.lock 제외
         summary = pd.read_csv(data / "summary.csv")
         print("\n생성 파일:", files)
         print(summary.round(4).to_string(index=False))
