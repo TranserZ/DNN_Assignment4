@@ -43,8 +43,8 @@ Assignment 4/
 │       │   └── Code/
 │       │       └── plot_experiment2.py
 │       └── Experiment_3/
-│           ├── Data/       (Colab 결과 zip을 Experiment/Results/ 에 풀면 생김)
-│           ├── Figure/
+│           ├── Data/       (summary.csv, cls_linear/, mean_linear/, cls_mlp/. Colab 결과 zip을 Experiment/Results/ 에서 풀면 생김)
+│           ├── Figure/     ({설정 이름}_curve.png, {설정 이름}_confusion.png)
 │           └── Code/
 │               └── plot_experiment3.py
 ├── History/
