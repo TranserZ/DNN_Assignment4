@@ -27,15 +27,26 @@ Assignment 4/
 │   │   │   ├── train_transformer.py
 │   │   │   └── run_all.sh
 │   │   ├── Experiment_2/
+│   │   │   ├── score_bert_mlm.py      (BERT-large [MASK] 점수 계산, 무거움)
+│   │   │   └── zero_shot.py           (점수로 방법 개발, 가벼움)
 │   │   └── Experiment_3/
+│   │       └── bert_finetune.ipynb    (Colab GPU용)
 │   └── Results/
 │       ├── Experiment_1/
 │       │   ├── Data/       (summary.csv, {설정 이름}/ 폴더, logs/{설정 이름}.log)
 │       │   ├── Figure/     ({설정 이름}_curve.png, {설정 이름}_confusion.png, comparison_*.png)
 │       │   └── Code/
 │       │       └── plot_experiment1.py
-│       ├── Experiment_2/   (Experiment_1과 같은 구조)
-│       └── Experiment_3/   (Experiment_1과 같은 구조)
+│       ├── Experiment_2/
+│       │   ├── Data/       (scores/*.npz, dev_grid_val.csv, dev_steps.csv, step{N}_*/, summary.csv)
+│       │   ├── Figure/     (exp2_steps.png, exp2_grid.png, exp2_confusion.png)
+│       │   └── Code/
+│       │       └── plot_experiment2.py
+│       └── Experiment_3/
+│           ├── Data/       (Colab 결과 zip을 Experiment/Results/ 에 풀면 생김)
+│           ├── Figure/
+│           └── Code/
+│               └── plot_experiment3.py
 ├── History/
 ├── Submission/
 ├── requirements.txt
@@ -61,6 +72,11 @@ Assignment 4/
 | `Experiment/Code/Experiment_1/train_transformer.py` | 실험 1. 수업 Transformer를 AG News 4클래스로 학습한다. 학습은 최대 15 epoch + early stopping(patience 2)이다. 수정안은 환경변수로 고른다: `SETTING`(결과 폴더 이름), `CLEAN_TEXT`(잡음 정리), `VOCAB_LIMIT`(사전 크기), `POOLING`(mean/max/cls/attn), `SEED`, `NUM_THREADS`. 기본값은 모두 baseline(= 수업 코드)과 같다. `SMOKE=1`을 붙이면 train 2,000개, 1 epoch로 동작만 확인하고 결과는 임시 폴더에 저장한다. |
 | `Experiment/Code/Experiment_1/run_all.sh` | 실험 1의 모든 설정(baseline, 수정안 7개, seed만 바꾼 baseline 2개)을 같은 조건(CPU 스레드 2개)으로 4개씩 동시에 돌린다. 로그는 `Results/Experiment_1/Data/logs/`. |
 | `Experiment/Results/Experiment_1/Data/lab_5epoch/` | 참고 기록. 수업 설정 그대로(5 epoch 고정)의 결과이며 test acc는 90.89%다. 덜 학습된 상태라 비교 기준(baseline)으로는 쓰지 않는다. |
+| `Experiment/Code/Experiment_2/score_bert_mlm.py` | 실험 2-1. `bert-large-uncased`(학습 없음)에 6개 문장 틀(pattern)을 넣고, `[MASK]` 자리에 후보 단어 32개가 올 log 확률을 원문/clean, validation 2,000개/test 7,600개에 대해 저장한다 (`Results/Experiment_2/Data/scores/`). CPU에서 기사당 약 0.22초가 걸려 전체 약 7시간이다. `SPEED=1`을 붙이면 속도만 잰다. |
+| `Experiment/Code/Experiment_2/zero_shot.py` | 실험 2-2. 저장된 점수로 패턴 → verbalizer → 보정 → 텍스트 → 패턴 앙상블 순서로 validation에서 greedy하게 고르고, 단계별 val/test 점수를 저장한다. 몇 초면 끝난다. |
+| `Experiment/Results/Experiment_2/Code/plot_experiment2.py` | 실험 2 그림 (단계별 정확도, 조합 표, 최종 confusion matrix) |
+| `Experiment/Code/Experiment_3/bert_finetune.ipynb` | 실험 3 Colab 노트북. `bert-base-uncased` fine-tuning 3설정(`cls_linear` baseline, `mean_linear`, `cls_mlp`)을 2 epoch씩 학습하고, 결과 zip을 다운로드한다. split은 HuggingFace에서 다시 만들고 fingerprint로 로컬과 같은지 확인한다. |
+| `Experiment/Results/Experiment_3/Code/plot_experiment3.py` | 실험 3 그림 (plot_experiment1.py와 같은 코드) |
 | `requirements.txt` | 사용한 패키지 버전 |
 | `Experiment/Results/Experiment_1/Code/plot_experiment1.py` | 실험 1 그림. 설정별 학습 곡선(`{설정}_curve.png`)과 test confusion matrix(`{설정}_confusion.png`), 설정 비교(`comparison_accuracy.png`: val/test accuracy와 seed 잡음 폭, `comparison_f1_delta.png`: 클래스별 F1 변화량)를 그린다. |
 | `Experiment/Code/Experiment_N/` | 실험 N의 코드. 여러 설정값(하이퍼파라미터, 구조 등)을 테스트하는 코드를 저장한다. |
@@ -127,6 +143,12 @@ python Experiment/Code/Experiment_1/train_transformer.py          # 실험 1 bas
 SETTING=pool_max POOLING=max python Experiment/Code/Experiment_1/train_transformer.py   # 수정안 1개
 bash Experiment/Code/Experiment_1/run_all.sh                      # 실험 1 전체 (설정 10개, 4개씩 동시 실행)
 python Experiment/Results/Experiment_1/Code/plot_experiment1.py   # 실험 1 그림
+python Experiment/Code/Experiment_2/score_bert_mlm.py            # 실험 2 BERT 점수 계산 (CPU 약 7시간, GPU면 빠름)
+python Experiment/Code/Experiment_2/zero_shot.py                 # 실험 2 방법 개발 + 결과 저장
+python Experiment/Results/Experiment_2/Code/plot_experiment2.py   # 실험 2 그림
+# 실험 3: Experiment/Code/Experiment_3/bert_finetune.ipynb 를 Colab(T4 GPU)에서 실행
+#        → 결과 zip을 Experiment/Results/ 에 압축 해제
+python Experiment/Results/Experiment_3/Code/plot_experiment3.py   # 실험 3 그림
 ```
 
 ## 진행 규칙
