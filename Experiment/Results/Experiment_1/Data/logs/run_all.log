@@ -1,0 +1,21 @@
+[11:03:19] start pool_max
+[11:03:19] start clean
+[11:03:19] start baseline
+[11:03:19] start pool_attn
+[13:36:40] done  clean
+[13:36:40] start pool_cls
+[13:51:39] done  pool_max
+[13:51:39] start vocab_30k
+[13:52:04] done  baseline
+[13:52:04] start vocab_50k
+[14:13:36] done  pool_attn
+[14:13:36] start vocab_10k
+[16:37:11] done  pool_cls
+[16:37:11] start baseline_seed1
+[17:05:00] done  vocab_30k
+[17:05:00] start baseline_seed2
+[17:31:43] done  vocab_10k
+[18:07:23] done  vocab_50k
+[18:20:19] done  baseline_seed1
+[18:43:22] done  baseline_seed2
+all finished

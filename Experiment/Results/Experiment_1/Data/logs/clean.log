@@ -1,0 +1,83 @@
+PyTorch: 2.14.1+cpu
+Device: cpu
+Setting: clean | clean=True vocab=20000 pooling=mean seed=42 threads=2
+Train / validation / test: 108000 12000 7600
+Label: Sports
+Three tied for lead at Southern Farm Bureau Classic John Senden carded a pair of eagles, Harrison Frazar shot a 31 on the front nine and Glen Day recorded seven birdies to finish Thursday #39;s first round of the 
+Vocabulary size: 20000
+Token ids: torch.Size([32, 88]) Labels: torch.Size([32])
+TransformerClassifier(
+  (token_embedding): Embedding(20000, 128, padding_idx=0)
+  (position_embedding): Embedding(128, 128)
+  (dropout): Dropout(p=0.1, inplace=False)
+  (encoder): TransformerEncoder(
+    (layers): ModuleList(
+      (0-1): 2 x TransformerEncoderLayer(
+        (self_attn): MultiheadAttention(
+          (out_proj): NonDynamicallyQuantizableLinear(in_features=128, out_features=128, bias=True)
+        )
+        (linear1): Linear(in_features=128, out_features=256, bias=True)
+        (dropout): Dropout(p=0.1, inplace=False)
+        (linear2): Linear(in_features=256, out_features=128, bias=True)
+        (norm1): LayerNorm((128,), eps=1e-05, elementwise_affine=True, bias=True)
+        (norm2): LayerNorm((128,), eps=1e-05, elementwise_affine=True, bias=True)
+        (dropout1): Dropout(p=0.1, inplace=False)
+        (dropout2): Dropout(p=0.1, inplace=False)
+      )
+    )
+  )
+  (classifier): Linear(in_features=128, out_features=4, bias=True)
+)
+Parameters: 2,841,860
+Logits shape: torch.Size([32, 4])
+Epoch 01/15 | train loss 0.6356, acc 0.757 | val loss 0.4124, acc 0.857 | 1001s
+Epoch 02/15 | train loss 0.3771, acc 0.868 | val loss 0.3559, acc 0.881 | 911s
+Epoch 03/15 | train loss 0.3082, acc 0.893 | val loss 0.3047, acc 0.894 | 910s
+Epoch 04/15 | train loss 0.2661, acc 0.908 | val loss 0.3054, acc 0.899 | 903s
+Epoch 05/15 | train loss 0.2351, acc 0.918 | val loss 0.2813, acc 0.905 | 905s
+Epoch 06/15 | train loss 0.2125, acc 0.926 | val loss 0.2792, acc 0.909 | 910s
+Epoch 07/15 | train loss 0.1933, acc 0.933 | val loss 0.2733, acc 0.914 | 907s
+Epoch 08/15 | train loss 0.1794, acc 0.938 | val loss 0.2651, acc 0.913 | 901s
+Epoch 09/15 | train loss 0.1634, acc 0.943 | val loss 0.2844, acc 0.912 | 904s
+Epoch 10/15 | train loss 0.1517, acc 0.948 | val loss 0.2760, acc 0.915 | 902s
+Early stopping: validation loss did not improve for 2 epochs
+Restored weights from epoch 8 (lowest validation loss 0.2651)
+Test loss: 0.2748 | Test accuracy: 0.913
+
+=== Experiment 1 / clean / val ===
+              precision  recall      f1  support
+World            0.9312  0.9067  0.9188     3000
+Sports           0.9519  0.9763  0.9640     3000
+Business         0.8991  0.8670  0.8827     3000
+Sci/Tech         0.8717  0.9033  0.8872     3000
+macro avg        0.9135  0.9133  0.9132    12000
+weighted avg     0.9135  0.9133  0.9132    12000
+accuracy                         0.9133    12000
+
+confusion matrix (행 = 정답, 열 = 예측)
+             World  Sports  Business  Sci/Tech
+true \ pred                                   
+World         2720      83        86       111
+Sports          36    2929        17        18
+Business        88      41      2601       270
+Sci/Tech        77      24       189      2710
+
+=== Experiment 1 / clean / test ===
+              precision  recall      f1  support
+World            0.9303  0.9137  0.9219     1900
+Sports           0.9499  0.9784  0.9640     1900
+Business         0.8854  0.8705  0.8779     1900
+Sci/Tech         0.8837  0.8879  0.8858     1900
+macro avg        0.9124  0.9126  0.9124     7600
+weighted avg     0.9124  0.9126  0.9124     7600
+accuracy                         0.9126     7600
+
+confusion matrix (행 = 정답, 열 = 예측)
+             World  Sports  Business  Sci/Tech
+true \ pred                                   
+World         1736      51        56        57
+Sports          17    1859        15         9
+Business        66      24      1654       156
+Sci/Tech        47      23       143      1687
+
+저장: /home/min-gi/Desktop/2026_2/introduction_to_deep_neural_network/DNN_Assignment4/Experiment/Results/Experiment_1/Data/clean

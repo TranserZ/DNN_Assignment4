@@ -1,0 +1,82 @@
+PyTorch: 2.14.1+cpu
+Device: cpu
+Setting: baseline | clean=False vocab=20000 pooling=mean seed=42 threads=2
+Train / validation / test: 108000 12000 7600
+Label: Sports
+Three tied for lead at Southern Farm Bureau Classic John Senden carded a pair of eagles, Harrison Frazar shot a 31 on the front nine and Glen Day recorded seven birdies to finish Thursday #39;s first round of the 
+Vocabulary size: 20000
+Token ids: torch.Size([32, 100]) Labels: torch.Size([32])
+TransformerClassifier(
+  (token_embedding): Embedding(20000, 128, padding_idx=0)
+  (position_embedding): Embedding(128, 128)
+  (dropout): Dropout(p=0.1, inplace=False)
+  (encoder): TransformerEncoder(
+    (layers): ModuleList(
+      (0-1): 2 x TransformerEncoderLayer(
+        (self_attn): MultiheadAttention(
+          (out_proj): NonDynamicallyQuantizableLinear(in_features=128, out_features=128, bias=True)
+        )
+        (linear1): Linear(in_features=128, out_features=256, bias=True)
+        (dropout): Dropout(p=0.1, inplace=False)
+        (linear2): Linear(in_features=256, out_features=128, bias=True)
+        (norm1): LayerNorm((128,), eps=1e-05, elementwise_affine=True, bias=True)
+        (norm2): LayerNorm((128,), eps=1e-05, elementwise_affine=True, bias=True)
+        (dropout1): Dropout(p=0.1, inplace=False)
+        (dropout2): Dropout(p=0.1, inplace=False)
+      )
+    )
+  )
+  (classifier): Linear(in_features=128, out_features=4, bias=True)
+)
+Parameters: 2,841,860
+Logits shape: torch.Size([32, 4])
+Epoch 01/15 | train loss 0.6339, acc 0.757 | val loss 0.3976, acc 0.861 | 1202s
+Epoch 02/15 | train loss 0.3696, acc 0.870 | val loss 0.3289, acc 0.890 | 1106s
+Epoch 03/15 | train loss 0.3024, acc 0.895 | val loss 0.3072, acc 0.899 | 1103s
+Epoch 04/15 | train loss 0.2572, acc 0.911 | val loss 0.2856, acc 0.906 | 1110s
+Epoch 05/15 | train loss 0.2290, acc 0.920 | val loss 0.2725, acc 0.909 | 1098s
+Epoch 06/15 | train loss 0.2049, acc 0.929 | val loss 0.2741, acc 0.910 | 1103s
+Epoch 07/15 | train loss 0.1848, acc 0.936 | val loss 0.2581, acc 0.915 | 1110s
+Epoch 08/15 | train loss 0.1705, acc 0.941 | val loss 0.2613, acc 0.917 | 1106s
+Epoch 09/15 | train loss 0.1547, acc 0.947 | val loss 0.2723, acc 0.917 | 1140s
+Early stopping: validation loss did not improve for 2 epochs
+Restored weights from epoch 7 (lowest validation loss 0.2581)
+Test loss: 0.2542 | Test accuracy: 0.917
+
+=== Experiment 1 / baseline / val ===
+              precision  recall      f1  support
+World            0.9141  0.9227  0.9184     3000
+Sports           0.9623  0.9780  0.9701     3000
+Business         0.8766  0.8883  0.8825     3000
+Sci/Tech         0.9077  0.8723  0.8897     3000
+macro avg        0.9152  0.9153  0.9151    12000
+weighted avg     0.9152  0.9153  0.9151    12000
+accuracy                         0.9153    12000
+
+confusion matrix (행 = 정답, 열 = 예측)
+             World  Sports  Business  Sci/Tech
+true \ pred                                   
+World         2768      55       122        55
+Sports          37    2934        24         5
+Business        99      30      2665       206
+Sci/Tech       124      30       229      2617
+
+=== Experiment 1 / baseline / test ===
+              precision  recall      f1  support
+World            0.9171  0.9316  0.9243     1900
+Sports           0.9621  0.9747  0.9684     1900
+Business         0.8736  0.8916  0.8825     1900
+Sci/Tech         0.9158  0.8705  0.8926     1900
+macro avg        0.9172  0.9171  0.9169     7600
+weighted avg     0.9172  0.9171  0.9169     7600
+accuracy                         0.9171     7600
+
+confusion matrix (행 = 정답, 열 = 예측)
+             World  Sports  Business  Sci/Tech
+true \ pred                                   
+World         1770      36        67        27
+Sports          20    1852        24         4
+Business        68      17      1694       121
+Sci/Tech        72      20       154      1654
+
+저장: /home/min-gi/Desktop/2026_2/introduction_to_deep_neural_network/DNN_Assignment4/Experiment/Results/Experiment_1/Data/baseline

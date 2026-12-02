@@ -1,0 +1,82 @@
+PyTorch: 2.14.1+cpu
+Device: cpu
+Setting: baseline_seed2 | clean=False vocab=20000 pooling=mean seed=2 threads=2
+Train / validation / test: 108000 12000 7600
+Label: Sports
+Three tied for lead at Southern Farm Bureau Classic John Senden carded a pair of eagles, Harrison Frazar shot a 31 on the front nine and Glen Day recorded seven birdies to finish Thursday #39;s first round of the 
+Vocabulary size: 20000
+Token ids: torch.Size([32, 80]) Labels: torch.Size([32])
+TransformerClassifier(
+  (token_embedding): Embedding(20000, 128, padding_idx=0)
+  (position_embedding): Embedding(128, 128)
+  (dropout): Dropout(p=0.1, inplace=False)
+  (encoder): TransformerEncoder(
+    (layers): ModuleList(
+      (0-1): 2 x TransformerEncoderLayer(
+        (self_attn): MultiheadAttention(
+          (out_proj): NonDynamicallyQuantizableLinear(in_features=128, out_features=128, bias=True)
+        )
+        (linear1): Linear(in_features=128, out_features=256, bias=True)
+        (dropout): Dropout(p=0.1, inplace=False)
+        (linear2): Linear(in_features=256, out_features=128, bias=True)
+        (norm1): LayerNorm((128,), eps=1e-05, elementwise_affine=True, bias=True)
+        (norm2): LayerNorm((128,), eps=1e-05, elementwise_affine=True, bias=True)
+        (dropout1): Dropout(p=0.1, inplace=False)
+        (dropout2): Dropout(p=0.1, inplace=False)
+      )
+    )
+  )
+  (classifier): Linear(in_features=128, out_features=4, bias=True)
+)
+Parameters: 2,841,860
+Logits shape: torch.Size([32, 4])
+Epoch 01/15 | train loss 0.6392, acc 0.754 | val loss 0.4029, acc 0.857 | 1109s
+Epoch 02/15 | train loss 0.3761, acc 0.868 | val loss 0.3449, acc 0.883 | 927s
+Epoch 03/15 | train loss 0.3075, acc 0.893 | val loss 0.3056, acc 0.893 | 787s
+Epoch 04/15 | train loss 0.2621, acc 0.908 | val loss 0.2893, acc 0.902 | 783s
+Epoch 05/15 | train loss 0.2320, acc 0.919 | val loss 0.2820, acc 0.904 | 587s
+Epoch 06/15 | train loss 0.2079, acc 0.927 | val loss 0.2762, acc 0.909 | 486s
+Epoch 07/15 | train loss 0.1889, acc 0.935 | val loss 0.2584, acc 0.915 | 398s
+Epoch 08/15 | train loss 0.1745, acc 0.940 | val loss 0.2752, acc 0.917 | 401s
+Epoch 09/15 | train loss 0.1605, acc 0.945 | val loss 0.2877, acc 0.915 | 400s
+Early stopping: validation loss did not improve for 2 epochs
+Restored weights from epoch 7 (lowest validation loss 0.2584)
+Test loss: 0.2545 | Test accuracy: 0.915
+
+=== Experiment 1 / baseline_seed2 / val ===
+              precision  recall      f1  support
+World            0.9432  0.8970  0.9195     3000
+Sports           0.9654  0.9677  0.9665     3000
+Business         0.8939  0.8710  0.8823     3000
+Sci/Tech         0.8607  0.9230  0.8908     3000
+macro avg        0.9158  0.9147  0.9148    12000
+weighted avg     0.9158  0.9147  0.9148    12000
+accuracy                         0.9147    12000
+
+confusion matrix (행 = 정답, 열 = 예측)
+             World  Sports  Business  Sci/Tech
+true \ pred                                   
+World         2691      52       121       136
+Sports          38    2903        26        33
+Business        76      32      2613       279
+Sci/Tech        48      20       163      2769
+
+=== Experiment 1 / baseline_seed2 / test ===
+              precision  recall      f1  support
+World            0.9473  0.8979  0.9219     1900
+Sports           0.9654  0.9695  0.9674     1900
+Business         0.8899  0.8679  0.8788     1900
+Sci/Tech         0.8611  0.9237  0.8913     1900
+macro avg        0.9159  0.9147  0.9149     7600
+weighted avg     0.9159  0.9147  0.9149     7600
+accuracy                         0.9147     7600
+
+confusion matrix (행 = 정답, 열 = 예측)
+             World  Sports  Business  Sci/Tech
+true \ pred                                   
+World         1706      38        75        81
+Sports          18    1842        28        12
+Business        43      18      1649       190
+Sci/Tech        34      10       101      1755
+
+저장: /home/min-gi/Desktop/2026_2/introduction_to_deep_neural_network/DNN_Assignment4/Experiment/Results/Experiment_1/Data/baseline_seed2

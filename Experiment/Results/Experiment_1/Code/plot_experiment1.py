@@ -110,35 +110,47 @@ GROUPS = [("A. text cleaning", ["clean"]),
 DIV_NEG, DIV_MID, DIV_POS = "#ec4647", "#efefef", "#257de0"        # diverging: red - gray - blue
 
 
+def reference(s):
+    """비교 기준: seed만 다른 baseline들의 평균 (seed가 1개뿐이면 baseline 그대로).
+    seed 42 하나만 기준으로 쓰면 그 seed가 우연히 높거나 낮을 때 모든 수정안의 비교가 함께 치우친다."""
+    seeds = [x for x in SEEDS if x in s.index]
+    return s.loc[seeds].mean(numeric_only=True), seeds
+
+
 def plot_comparison(summary):
-    """설정별 val / test accuracy. 회색 띠 = seed 3개 baseline의 최소~최대, 실선 = baseline(seed 42)"""
+    """설정별 val / test accuracy. 회색 띠 = seed 3개 baseline의 최소~최대, 실선 = 그 평균(= 비교 기준)"""
     s = summary.set_index("setting")
     order = [x for _, names in GROUPS for x in names if x in s.index]
     if "baseline" not in s.index or not order:
         return
-    rows = ["baseline"] + order
+    ref, seeds = reference(s)
+    base_name = f"baseline ({len(seeds)}-seed mean)" if len(seeds) > 1 else "baseline"
+    rows = [base_name] + order
     y = np.arange(len(rows))[::-1]
-    seeds = [x for x in SEEDS if x in s.index]
     fig, axes = plt.subplots(1, 2, figsize=(11, 0.42 * len(rows) + 1.4), sharey=True)
     for ax, col, title in [(axes[0], "val_acc", "Validation accuracy (%)"),
                            (axes[1], "test_acc", "Test accuracy (%)")]:
-        v = s.loc[rows, col] * 100
-        base = s.loc["baseline", col] * 100
+        base = ref[col] * 100
+        v = pd.concat([pd.Series({base_name: base}), s.loc[order, col] * 100])
+        if len(seeds) > 1:                                          # seed별 점 (작은 회색)
+            ax.plot(s.loc[seeds, col] * 100, [y[0]] * len(seeds), "|", color=MUTED, markersize=10,
+                    markeredgewidth=1.5, label="baseline, each seed")
         if len(seeds) > 1:
             lo, hi = s.loc[seeds, col].min() * 100, s.loc[seeds, col].max() * 100
             ax.axvspan(lo, hi, color=GRID, alpha=0.7, linewidth=0,
-                       label=f"baseline seed range ({len(seeds)} seeds)")
+                       label=f"baseline seed range (min-max of {len(seeds)} seeds)")
         ax.axvline(base, color=MUTED, linewidth=1)
         ax.hlines(y, base, v, color=AXIS, linewidth=2)
         ax.plot(v, y, "o", color=TRAIN_COLOR, markersize=8, markeredgecolor=SURFACE, markeredgewidth=2)
         for yi, vi in zip(y, v):
             ax.annotate(f"{vi:.2f}", (vi, yi), xytext=(0, 9), textcoords="offset points",
                         ha="center", fontsize=8.5, color=INK2)
-        pad = max(0.3, (v.max() - v.min()) * 0.25)
-        ax.set(title=title, xlim=(v.min() - pad, v.max() + pad))
+        lo_all = min(v.min(), s.loc[seeds, col].min() * 100)
+        pad = max(0.3, (v.max() - lo_all) * 0.25)
+        ax.set(title=title, xlim=(lo_all - pad, v.max() + pad))
         ax.grid(axis="y", visible=False)
     if len(seeds) > 1:                                              # 범례는 그림 아래 (점을 가리지 않게)
-        fig.legend(*axes[0].get_legend_handles_labels(), loc="lower center", ncol=1, fontsize=8.5,
+        fig.legend(*axes[0].get_legend_handles_labels(), loc="lower center", ncol=2, fontsize=8.5,
                    bbox_to_anchor=(0.5, -0.04))
     axes[0].set_yticks(y, rows)
     # 그룹 구분선
@@ -148,21 +160,27 @@ def plot_comparison(summary):
         if n:
             for ax in axes:
                 ax.axhline(y[pos] + 0.5, color=GRID, linewidth=1)
-            axes[0].annotate(name, (0, y[pos] + 0.5), xycoords=("axes fraction", "data"),
-                             xytext=(4, -2), textcoords="offset points", va="top", fontsize=8, color=MUTED)
+            axes[0].annotate(name, (1, y[pos] + 0.5), xycoords=("axes fraction", "data"),
+                             xytext=(-4, -2), textcoords="offset points", ha="right", va="top",
+                             fontsize=8, color=MUTED)
             pos += n
-    fig.suptitle("Experiment 1: each modification vs baseline (one change at a time)", fontsize=11, color=INK2)
+    fig.suptitle("Experiment 1: each modification vs baseline (one change at a time, seed 42)",
+                 fontsize=11, color=INK2)
     save(fig, "comparison_accuracy.png")
 
 
 def plot_f1_delta(summary):
-    """클래스별 test F1 변화량 (설정 - baseline, %p). 파랑 = 좋아짐, 빨강 = 나빠짐"""
+    """클래스별 test F1 변화량 (설정 - baseline seed 평균, %p). 파랑 = 좋아짐, 빨강 = 나빠짐
+    위쪽 seed 줄 = seed만 바꿨을 때 평균에서 벗어나는 정도 (= 잡음 폭)"""
     s = summary.set_index("setting")
-    order = [x for x in SEEDS[1:] if x in s.index] + [x for _, names in GROUPS for x in names if x in s.index]
-    if "baseline" not in s.index or not order:
+    if "baseline" not in s.index:
+        return
+    ref, seeds = reference(s)
+    order = (seeds if len(seeds) > 1 else []) + [x for _, names in GROUPS for x in names if x in s.index]
+    if not order:
         return
     cols = [f"test_f1_{n}" for n in ["World", "Sports", "Business", "Sci/Tech"]] + ["test_macro_f1"]
-    delta = (s.loc[order, cols] - s.loc["baseline", cols]) * 100
+    delta = (s.loc[order, cols] - ref[cols]) * 100
     lim = max(0.5, np.abs(delta.values).max())
     cmap = LinearSegmentedColormap.from_list("div", [DIV_NEG, DIV_MID, DIV_POS])
     fig, ax = plt.subplots(figsize=(7.2, 0.42 * len(order) + 1.6))
@@ -178,7 +196,8 @@ def plot_f1_delta(summary):
     n_seed = sum(x in SEEDS for x in order)
     if 0 < n_seed < len(order):                                     # seed 줄(= 잡음 폭)과 수정안 줄 구분
         ax.axhline(n_seed - 0.5, color=INK2, linewidth=1.5)
-    ax.set_title("Test F1 change vs baseline (%p)")
+    ax.set_title(f"Test F1 change vs baseline {len(seeds)}-seed mean (%p)" if len(seeds) > 1
+                 else "Test F1 change vs baseline (%p)")
     cbar = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
     cbar.outline.set_visible(False)
     cbar.set_label("F1 change (%p)", color=INK2)

@@ -1,0 +1,84 @@
+PyTorch: 2.14.1+cpu
+Device: cpu
+Setting: vocab_50k | clean=False vocab=50000 pooling=mean seed=42 threads=2
+Train / validation / test: 108000 12000 7600
+Label: Sports
+Three tied for lead at Southern Farm Bureau Classic John Senden carded a pair of eagles, Harrison Frazar shot a 31 on the front nine and Glen Day recorded seven birdies to finish Thursday #39;s first round of the 
+Vocabulary size: 50000
+Token ids: torch.Size([32, 100]) Labels: torch.Size([32])
+TransformerClassifier(
+  (token_embedding): Embedding(50000, 128, padding_idx=0)
+  (position_embedding): Embedding(128, 128)
+  (dropout): Dropout(p=0.1, inplace=False)
+  (encoder): TransformerEncoder(
+    (layers): ModuleList(
+      (0-1): 2 x TransformerEncoderLayer(
+        (self_attn): MultiheadAttention(
+          (out_proj): NonDynamicallyQuantizableLinear(in_features=128, out_features=128, bias=True)
+        )
+        (linear1): Linear(in_features=128, out_features=256, bias=True)
+        (dropout): Dropout(p=0.1, inplace=False)
+        (linear2): Linear(in_features=256, out_features=128, bias=True)
+        (norm1): LayerNorm((128,), eps=1e-05, elementwise_affine=True, bias=True)
+        (norm2): LayerNorm((128,), eps=1e-05, elementwise_affine=True, bias=True)
+        (dropout1): Dropout(p=0.1, inplace=False)
+        (dropout2): Dropout(p=0.1, inplace=False)
+      )
+    )
+  )
+  (classifier): Linear(in_features=128, out_features=4, bias=True)
+)
+Parameters: 6,681,860
+Logits shape: torch.Size([32, 4])
+Epoch 01/15 | train loss 0.6322, acc 0.756 | val loss 0.3968, acc 0.860 | 1600s
+Epoch 02/15 | train loss 0.3676, acc 0.871 | val loss 0.3425, acc 0.886 | 1647s
+Epoch 03/15 | train loss 0.2960, acc 0.897 | val loss 0.3003, acc 0.897 | 1570s
+Epoch 04/15 | train loss 0.2534, acc 0.912 | val loss 0.2821, acc 0.906 | 1403s
+Epoch 05/15 | train loss 0.2213, acc 0.923 | val loss 0.2796, acc 0.911 | 1439s
+Epoch 06/15 | train loss 0.1962, acc 0.933 | val loss 0.2663, acc 0.914 | 1410s
+Epoch 07/15 | train loss 0.1775, acc 0.938 | val loss 0.2651, acc 0.917 | 1382s
+Epoch 08/15 | train loss 0.1624, acc 0.944 | val loss 0.2650, acc 0.917 | 1417s
+Epoch 09/15 | train loss 0.1488, acc 0.949 | val loss 0.2599, acc 0.920 | 1374s
+Epoch 10/15 | train loss 0.1344, acc 0.954 | val loss 0.2669, acc 0.919 | 1019s
+Epoch 11/15 | train loss 0.1241, acc 0.958 | val loss 0.2830, acc 0.918 | 1017s
+Early stopping: validation loss did not improve for 2 epochs
+Restored weights from epoch 9 (lowest validation loss 0.2599)
+Test loss: 0.2536 | Test accuracy: 0.920
+
+=== Experiment 1 / vocab_50k / val ===
+              precision  recall      f1  support
+World            0.9133  0.9370  0.9250     3000
+Sports           0.9726  0.9693  0.9710     3000
+Business         0.9142  0.8667  0.8898     3000
+Sci/Tech         0.8821  0.9080  0.8949     3000
+macro avg        0.9205  0.9202  0.9202    12000
+weighted avg     0.9205  0.9202  0.9202    12000
+accuracy                         0.9202    12000
+
+confusion matrix (행 = 정답, 열 = 예측)
+             World  Sports  Business  Sci/Tech
+true \ pred                                   
+World         2811      30        76        83
+Sports          60    2908        15        17
+Business       108      28      2600       264
+Sci/Tech        99      24       153      2724
+
+=== Experiment 1 / vocab_50k / test ===
+              precision  recall      f1  support
+World            0.9147  0.9368  0.9256     1900
+Sports           0.9670  0.9726  0.9698     1900
+Business         0.9212  0.8547  0.8867     1900
+Sci/Tech         0.8788  0.9158  0.8969     1900
+macro avg        0.9204  0.9200  0.9198     7600
+weighted avg     0.9204  0.9200  0.9198     7600
+accuracy                         0.9200     7600
+
+confusion matrix (행 = 정답, 열 = 예측)
+             World  Sports  Business  Sci/Tech
+true \ pred                                   
+World         1780      33        43        44
+Sports          31    1848         8        13
+Business        76      17      1624       183
+Sci/Tech        59      13        88      1740
+
+저장: /home/min-gi/Desktop/2026_2/introduction_to_deep_neural_network/DNN_Assignment4/Experiment/Results/Experiment_1/Data/vocab_50k
