@@ -1,0 +1,29 @@
+{
+  "setting": "step1_pattern",
+  "model": "google-bert/bert-large-uncased",
+  "training": "none (zero-shot, weights unchanged)",
+  "method": "PET-style cloze: [MASK] word probabilities -> class",
+  "text": "raw",
+  "verbalizer": "pet",
+  "verbalizer_words": {
+    "World": [
+      "world"
+    ],
+    "Sports": [
+      "sports"
+    ],
+    "Business": [
+      "business"
+    ],
+    "Sci/Tech": [
+      "tech"
+    ]
+  },
+  "calibration": "none",
+  "patterns": {
+    "P1": "[MASK] : {x}"
+  },
+  "selection": "greedy on validation accuracy",
+  "val_size": 2000,
+  "test_size": 7600
+}

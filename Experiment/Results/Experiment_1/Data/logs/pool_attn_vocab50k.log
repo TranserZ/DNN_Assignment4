@@ -1,0 +1,83 @@
+PyTorch: 2.14.1+cpu
+Device: cpu
+Setting: pool_attn_vocab50k | clean=False vocab=50000 pooling=attn seed=42 threads=2
+Train / validation / test: 108000 12000 7600
+Label: Sports
+Three tied for lead at Southern Farm Bureau Classic John Senden carded a pair of eagles, Harrison Frazar shot a 31 on the front nine and Glen Day recorded seven birdies to finish Thursday #39;s first round of the 
+Vocabulary size: 50000
+Token ids: torch.Size([32, 100]) Labels: torch.Size([32])
+TransformerClassifier(
+  (token_embedding): Embedding(50000, 128, padding_idx=0)
+  (position_embedding): Embedding(128, 128)
+  (dropout): Dropout(p=0.1, inplace=False)
+  (encoder): TransformerEncoder(
+    (layers): ModuleList(
+      (0-1): 2 x TransformerEncoderLayer(
+        (self_attn): MultiheadAttention(
+          (out_proj): NonDynamicallyQuantizableLinear(in_features=128, out_features=128, bias=True)
+        )
+        (linear1): Linear(in_features=128, out_features=256, bias=True)
+        (dropout): Dropout(p=0.1, inplace=False)
+        (linear2): Linear(in_features=256, out_features=128, bias=True)
+        (norm1): LayerNorm((128,), eps=1e-05, elementwise_affine=True, bias=True)
+        (norm2): LayerNorm((128,), eps=1e-05, elementwise_affine=True, bias=True)
+        (dropout1): Dropout(p=0.1, inplace=False)
+        (dropout2): Dropout(p=0.1, inplace=False)
+      )
+    )
+  )
+  (classifier): Linear(in_features=128, out_features=4, bias=True)
+  (attn_score): Linear(in_features=128, out_features=1, bias=True)
+)
+Parameters: 6,681,989
+Logits shape: torch.Size([32, 4])
+Epoch 01/15 | train loss 0.6346, acc 0.755 | val loss 0.3977, acc 0.859 | 1421s
+Epoch 02/15 | train loss 0.3696, acc 0.869 | val loss 0.3281, acc 0.886 | 1425s
+Epoch 03/15 | train loss 0.2991, acc 0.897 | val loss 0.3053, acc 0.897 | 1462s
+Epoch 04/15 | train loss 0.2564, acc 0.911 | val loss 0.2839, acc 0.906 | 1505s
+Epoch 05/15 | train loss 0.2244, acc 0.922 | val loss 0.2631, acc 0.911 | 1457s
+Epoch 06/15 | train loss 0.2011, acc 0.931 | val loss 0.2650, acc 0.911 | 1461s
+Epoch 07/15 | train loss 0.1812, acc 0.937 | val loss 0.2614, acc 0.916 | 1499s
+Epoch 08/15 | train loss 0.1649, acc 0.943 | val loss 0.2658, acc 0.917 | 1384s
+Epoch 09/15 | train loss 0.1497, acc 0.948 | val loss 0.2821, acc 0.915 | 1391s
+Early stopping: validation loss did not improve for 2 epochs
+Restored weights from epoch 7 (lowest validation loss 0.2614)
+Test loss: 0.2608 | Test accuracy: 0.917
+
+=== Experiment 1 / pool_attn_vocab50k / val ===
+              precision  recall      f1  support
+World            0.9344  0.9063  0.9201     3000
+Sports           0.9613  0.9773  0.9693     3000
+Business         0.9073  0.8580  0.8820     3000
+Sci/Tech         0.8639  0.9223  0.8921     3000
+macro avg        0.9167  0.9160  0.9159    12000
+weighted avg     0.9167  0.9160  0.9159    12000
+accuracy                         0.9160    12000
+
+confusion matrix (행 = 정답, 열 = 예측)
+             World  Sports  Business  Sci/Tech
+true \ pred                                   
+World         2719      51       102       128
+Sports          37    2932        17        14
+Business        91      41      2574       294
+Sci/Tech        63      26       144      2767
+
+=== Experiment 1 / pool_attn_vocab50k / test ===
+              precision  recall      f1  support
+World            0.9321  0.9105  0.9212     1900
+Sports           0.9587  0.9779  0.9682     1900
+Business         0.9019  0.8658  0.8835     1900
+Sci/Tech         0.8754  0.9132  0.8939     1900
+macro avg        0.9170  0.9168  0.9167     7600
+weighted avg     0.9170  0.9168  0.9167     7600
+accuracy                         0.9168     7600
+
+confusion matrix (행 = 정답, 열 = 예측)
+             World  Sports  Business  Sci/Tech
+true \ pred                                   
+World         1730      41        65        64
+Sports          21    1858        11        10
+Business        59      23      1645       173
+Sci/Tech        46      16       103      1735
+
+저장: /home/min-gi/Desktop/2026_2/introduction_to_deep_neural_network/DNN_Assignment4/Experiment/Results/Experiment_1/Data/pool_attn_vocab50k

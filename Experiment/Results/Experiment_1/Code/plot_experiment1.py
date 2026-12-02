@@ -106,7 +106,8 @@ def plot_confusion(run):
 SEEDS = ["baseline", "baseline_seed1", "baseline_seed2"]           # seed만 다른 baseline = 잡음 폭
 GROUPS = [("A. text cleaning", ["clean"]),
           ("B. vocabulary size", ["vocab_10k", "vocab_30k", "vocab_50k"]),
-          ("C. pooling", ["pool_max", "pool_cls", "pool_attn"])]
+          ("C. pooling", ["pool_max", "pool_cls", "pool_attn"]),
+          ("D. combination", ["pool_attn_vocab50k"])]
 DIV_NEG, DIV_MID, DIV_POS = "#ec4647", "#efefef", "#257de0"        # diverging: red - gray - blue
 
 
@@ -164,7 +165,7 @@ def plot_comparison(summary):
                              xytext=(-4, -2), textcoords="offset points", ha="right", va="top",
                              fontsize=8, color=MUTED)
             pos += n
-    fig.suptitle("Experiment 1: each modification vs baseline (one change at a time, seed 42)",
+    fig.suptitle("Experiment 1: each modification vs baseline (A-C: one change at a time, D: A-C best two together; seed 42)",
                  fontsize=11, color=INK2)
     save(fig, "comparison_accuracy.png")
 

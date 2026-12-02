@@ -1,0 +1,40 @@
+Device: cpu | threads: 6
+Loading weights:   0%|          | 0/394 [00:00<?, ?it/s]Loading weights: 100%|██████████| 394/394 [00:00<00:00, 10937.34it/s]
+[transformers] [1mBertForMaskedLM LOAD REPORT[0m from: google-bert/bert-large-uncased
+Key                         | Status     |  | 
+----------------------------+------------+--+-
+bert.pooler.dense.bias      | UNEXPECTED |  | 
+bert.pooler.dense.weight    | UNEXPECTED |  | 
+cls.seq_relationship.weight | UNEXPECTED |  | 
+cls.seq_relationship.bias   | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+raw   validation P1: 2,000개 403s
+raw   validation P2: 2,000개 335s
+raw   validation P3: 2,000개 338s
+raw   validation P4: 2,000개 337s
+raw   validation P5: 2,000개 352s
+raw   validation P6: 2,000개 360s
+saved /home/min-gi/Desktop/2026_2/introduction_to_deep_neural_network/DNN_Assignment4/Experiment/Results/Experiment_2/Data/scores/raw_validation.npz
+raw   test       P1: 7,600개 1268s
+raw   test       P2: 7,600개 1263s
+raw   test       P3: 7,600개 1278s
+raw   test       P4: 7,600개 1282s
+raw   test       P5: 7,600개 1322s
+raw   test       P6: 7,600개 1351s
+saved /home/min-gi/Desktop/2026_2/introduction_to_deep_neural_network/DNN_Assignment4/Experiment/Results/Experiment_2/Data/scores/raw_test.npz
+clean validation P1: 2,000개 302s
+clean validation P2: 2,000개 302s
+clean validation P3: 2,000개 307s
+clean validation P4: 2,000개 307s
+clean validation P5: 2,000개 320s
+clean validation P6: 2,000개 326s
+saved /home/min-gi/Desktop/2026_2/introduction_to_deep_neural_network/DNN_Assignment4/Experiment/Results/Experiment_2/Data/scores/clean_validation.npz
+clean test       P1: 7,600개 1125s
+clean test       P2: 7,600개 890s
+clean test       P3: 7,600개 876s
+clean test       P4: 7,600개 876s
+clean test       P5: 7,600개 909s
+clean test       P6: 7,600개 927s
+saved /home/min-gi/Desktop/2026_2/introduction_to_deep_neural_network/DNN_Assignment4/Experiment/Results/Experiment_2/Data/scores/clean_test.npz

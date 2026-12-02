@@ -9,6 +9,7 @@
 # 실행 (Assignment 4 폴더에서):
 #     bash Experiment/Code/Experiment_1/run_all.sh              # 전체
 #     bash Experiment/Code/Experiment_1/run_all.sh clean pool_max   # 일부만
+# 마지막 줄 pool_attn_vocab50k는 효과가 확인된 두 수정안의 조합 (2026-12-02 추가)
 set -euo pipefail
 cd "$(dirname "$0")/../../.."                       # Assignment 4/
 PY=${PY:-.venv/bin/python}
@@ -28,6 +29,7 @@ vocab_50k      VOCAB_LIMIT=50000
 vocab_10k      VOCAB_LIMIT=10000
 baseline_seed1 SEED=1
 baseline_seed2 SEED=2
+pool_attn_vocab50k POOLING=attn VOCAB_LIMIT=50000
 EOF
 )
 

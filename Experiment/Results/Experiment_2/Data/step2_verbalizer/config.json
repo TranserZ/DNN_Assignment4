@@ -1,0 +1,57 @@
+{
+  "setting": "step2_verbalizer",
+  "model": "google-bert/bert-large-uncased",
+  "training": "none (zero-shot, weights unchanged)",
+  "method": "PET-style cloze: [MASK] word probabilities -> class",
+  "text": "raw",
+  "verbalizer": "all8",
+  "verbalizer_words": {
+    "World": [
+      "world",
+      "politics",
+      "international",
+      "global",
+      "government",
+      "war",
+      "foreign",
+      "military"
+    ],
+    "Sports": [
+      "sports",
+      "sport",
+      "game",
+      "games",
+      "football",
+      "baseball",
+      "athletics",
+      "soccer"
+    ],
+    "Business": [
+      "business",
+      "economy",
+      "finance",
+      "money",
+      "market",
+      "economic",
+      "financial",
+      "company"
+    ],
+    "Sci/Tech": [
+      "tech",
+      "technology",
+      "science",
+      "computer",
+      "internet",
+      "software",
+      "computing",
+      "space"
+    ]
+  },
+  "calibration": "none",
+  "patterns": {
+    "P1": "[MASK] : {x}"
+  },
+  "selection": "greedy on validation accuracy",
+  "val_size": 2000,
+  "test_size": 7600
+}
