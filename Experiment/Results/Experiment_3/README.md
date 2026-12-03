@@ -66,13 +66,15 @@ epoch별 기록 (`history.csv`):
   - 사전학습된 BERT의 표현이 이미 강력하다. 그래서 pooling 방식이나 head 구조는 결과를 거의 바꾸지 못했다.
 - `mean_linear`의 val/test loss가 가장 낮다. 확률 보정 면에서는 약간 낫지만, 정확도 차이는 없다.
 - `cls_mlp`는 파라미터가 20만 개 늘었지만 이득이 없다. 1 epoch에서는 오히려 가장 낮았다(93.88).
-- **2 epoch이면 충분했다.**
-  - epoch 2에서 train loss는 크게 줄었다(0.24 → 0.12).
-  - 반면 val loss는 거의 그대로였다(`cls_linear` 0.171 → 0.170).
-  - 2 epoch에서 train acc 95.9%, val acc 94.6%다. 더 돌리면 과적합이 시작될 가능성이 크다.
+- **epoch 수 (2로 고정)**
+  - 세 설정 모두 val loss가 가장 낮은 epoch이 마지막(epoch 2)이었다. 즉 val loss와 val acc는 아직 조금씩 좋아지고 있었다.
+  - 다만 좋아진 폭은 작다.
+    - val loss: `cls_linear` 0.171 → 0.170, `cls_mlp` 0.178 → 0.171, `mean_linear` 0.177 → 0.167
+    - 같은 기간 train loss는 절반으로 줄었다(0.24~0.26 → 0.12~0.13). train과 val의 차이가 벌어지기 시작했다.
+  - epoch을 늘리면 더 좋아질지, 과적합될지는 이번 실험으로 알 수 없다 (3 epoch 이상은 돌리지 않았다).
 - **최종 설정 (validation 기준):** `cls_linear`와 `cls_mlp`가 val 94.63%로 같다. 더 단순한 `cls_linear`를 고른다.
   - test 94.58%, macro F1 94.58%
-- 실험 1 최고(`pool_attn`, test 92.08%)보다 +2.5%p 높다.
+- 실험 1 최종(`pool_attn`, test 92.08%)보다 +2.5%p 높다.
   - 남은 오류는 실험 1과 같이 주로 Business ↔ Sci/Tech 사이다.
 - **한계:** seed 1개, epoch 2로 고정했다. 차이가 작아 seed를 더 돌려야 결론을 낼 수 있다.
 

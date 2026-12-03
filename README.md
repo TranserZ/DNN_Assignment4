@@ -120,13 +120,17 @@ Experiment/Results/Experiment_N/Data/
 
 ### 결과 요약 (상세: `Experiment/Results/Experiment_N/README.md`)
 
-| 실험 | 최종 설정 (validation 기준) | val acc | test acc | test macro F1 |
+| 실험 | 설정 (validation으로 선택) | val acc | test acc | test macro F1 |
 |---|---|---:|---:|---:|
 | 1 | baseline (seed 3개 평균) | 91.47 | 91.37 | 91.36 |
-| 1 | `pool_attn` (attention pooling) | 91.90 | 92.08 | 92.06 |
-| 1 | `vocab_50k` (사전 5만) | 92.02 | 92.00 | 91.98 |
+| 1 | **`pool_attn`** (attention pooling) **← 최종** | 91.90 | 92.08 | 92.06 |
+| 1 | `vocab_50k` (사전 5만, val 1위) | 92.03 | 92.00 | 91.98 |
 | 2 | 원문 + 8단어 verbalizer + content-free 보정 + 패턴 3개 앙상블 (학습 없음) | 80.35 | 80.91 | 80.86 |
 | 3 | `cls_linear` | 94.63 | 94.58 | 94.58 |
+
+- 실험 1 최종이 `pool_attn`인 이유:
+  - val 1위 `vocab_50k`와의 차이는 15건(12,000개 중)이고, seed만 바꿔도 16건 차이가 난다. 그래서 둘을 같은 성능으로 본다.
+  - 같은 성능이면 파라미터가 적은 쪽을 고른다 (2.84M vs 6.68M). 실험 3도 동률이면 단순한 `cls_linear`를 고른다.
 
 ## 실행 방법
 
