@@ -33,16 +33,19 @@ Assignment 4/
 │   │       └── bert_finetune.ipynb    (Colab GPU용)
 │   └── Results/
 │       ├── Experiment_1/
+│       │   ├── README.md   (실험 기록: 조건, 설정, 전체 결과표, 해석)
 │       │   ├── Data/       (summary.csv, {설정 이름}/ 폴더, logs/{설정 이름}.log)
 │       │   ├── Figure/     ({설정 이름}_curve.png, {설정 이름}_confusion.png, comparison_*.png)
 │       │   └── Code/
 │       │       └── plot_experiment1.py
 │       ├── Experiment_2/
+│       │   ├── README.md   (실험 기록)
 │       │   ├── Data/       (scores/*.npz, dev_grid_val.csv, dev_steps.csv, step{N}_*/, summary.csv)
 │       │   ├── Figure/     (exp2_steps.png, exp2_grid.png, exp2_confusion.png)
 │       │   └── Code/
 │       │       └── plot_experiment2.py
 │       └── Experiment_3/
+│           ├── README.md   (실험 기록)
 │           ├── Data/       (summary.csv, cls_linear/, mean_linear/, cls_mlp/. Colab 결과 zip을 Experiment/Results/ 에서 풀면 생김)
 │           ├── Figure/     ({설정 이름}_curve.png, {설정 이름}_confusion.png)
 │           └── Code/
@@ -70,7 +73,7 @@ Assignment 4/
 | `Data/plot_data_check.py` | 0단계 분석 그래프 (`Data/Analysis/Figure/data_*.png`) 생성 |
 | `Data/Analysis/` | 0단계 분석 수치(csv, json)와 그림(`Figure/`) |
 | `Experiment/Code/Experiment_1/train_transformer.py` | 실험 1. 수업 Transformer를 AG News 4클래스로 학습한다. 학습은 최대 15 epoch + early stopping(patience 2)이다. 수정안은 환경변수로 고른다: `SETTING`(결과 폴더 이름), `CLEAN_TEXT`(잡음 정리), `VOCAB_LIMIT`(사전 크기), `POOLING`(mean/max/cls/attn), `SEED`, `NUM_THREADS`. 기본값은 모두 baseline(= 수업 코드)과 같다. `SMOKE=1`을 붙이면 train 2,000개, 1 epoch로 동작만 확인하고 결과는 임시 폴더에 저장한다. |
-| `Experiment/Code/Experiment_1/run_all.sh` | 실험 1의 모든 설정(baseline, 수정안 7개, seed만 바꾼 baseline 2개)을 같은 조건(CPU 스레드 2개)으로 4개씩 동시에 돌린다. 로그는 `Results/Experiment_1/Data/logs/`. |
+| `Experiment/Code/Experiment_1/run_all.sh` | 실험 1의 모든 설정(baseline, 수정안 7개, seed만 바꾼 baseline 2개, 조합 1개)을 같은 조건(CPU 스레드 2개)으로 4개씩 동시에 돌린다. 로그는 `Results/Experiment_1/Data/logs/`. |
 | `Experiment/Results/Experiment_1/Data/lab_5epoch/` | 참고 기록. 수업 설정 그대로(5 epoch 고정)의 결과이며 test acc는 90.89%다. 덜 학습된 상태라 비교 기준(baseline)으로는 쓰지 않는다. |
 | `Experiment/Code/Experiment_2/score_bert_mlm.py` | 실험 2-1. `bert-large-uncased`(학습 없음)에 6개 문장 틀(pattern)을 넣고, `[MASK]` 자리에 후보 단어 32개가 올 log 확률을 원문/clean, validation 2,000개/test 7,600개에 대해 저장한다 (`Results/Experiment_2/Data/scores/`). CPU에서 기사당 약 0.22초가 걸려 전체 약 7시간이다. `SPEED=1`을 붙이면 속도만 잰다. |
 | `Experiment/Code/Experiment_2/zero_shot.py` | 실험 2-2. 저장된 점수로 패턴 → verbalizer → 보정 → 텍스트 → 패턴 앙상블 순서로 validation에서 greedy하게 고르고, 단계별 val/test 점수를 저장한다. 몇 초면 끝난다. |
@@ -80,6 +83,7 @@ Assignment 4/
 | `requirements.txt` | 사용한 패키지 버전 |
 | `Experiment/Results/Experiment_1/Code/plot_experiment1.py` | 실험 1 그림. 설정별 학습 곡선(`{설정}_curve.png`)과 test confusion matrix(`{설정}_confusion.png`), 설정 비교(`comparison_accuracy.png`: val/test accuracy와 seed 잡음 폭, `comparison_f1_delta.png`: 클래스별 F1 변화량)를 그린다. |
 | `Experiment/Code/Experiment_N/` | 실험 N의 코드. 여러 설정값(하이퍼파라미터, 구조 등)을 테스트하는 코드를 저장한다. |
+| `Experiment/Results/Experiment_N/README.md` | 실험 N의 상세 기록: 목적, 공통 조건, 설정 목록, 전체 결과표, 해석, 파일 설명. 보고서는 이 문서를 바탕으로 쓴다. |
 | `Experiment/Results/Experiment_N/Data/` | 실험 N의 결과 데이터 (학습 로그, 지표 수치 등) |
 | `Experiment/Results/Experiment_N/Figure/` | 실험 N의 그림, 그래프, 표 |
 | `Experiment/Results/Experiment_N/Code/` | `Data/`의 결과로 `Figure/`를 만드는 코드 |
@@ -112,7 +116,17 @@ Experiment/Results/Experiment_N/Data/
 |---|---|---|
 | Experiment_1 | 수업 Transformer를 baseline으로 두고, 수정안 2개 이상을 ablation으로 비교 | lab10 Transformer |
 | Experiment_2 | 학습 없이 빈칸 채우기(PET) 방식으로 분류 | `bert-large-uncased` |
-| Experiment_3 | BERT fine-tuning (pooling, 추가 모듈 설계) | `bert-base-uncased` 또는 `bert-large-uncased` |
+| Experiment_3 | BERT fine-tuning (pooling, 추가 모듈 설계) | `bert-base-uncased` |
+
+### 결과 요약 (상세: `Experiment/Results/Experiment_N/README.md`)
+
+| 실험 | 최종 설정 (validation 기준) | val acc | test acc | test macro F1 |
+|---|---|---:|---:|---:|
+| 1 | baseline (seed 3개 평균) | 91.47 | 91.37 | 91.36 |
+| 1 | `pool_attn` (attention pooling) | 91.90 | 92.08 | 92.06 |
+| 1 | `vocab_50k` (사전 5만) | 92.02 | 92.00 | 91.98 |
+| 2 | 원문 + 8단어 verbalizer + content-free 보정 + 패턴 3개 앙상블 (학습 없음) | 80.35 | 80.91 | 80.86 |
+| 3 | `cls_linear` | 94.63 | 94.58 | 94.58 |
 
 ## 실행 방법
 
