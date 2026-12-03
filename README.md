@@ -11,8 +11,11 @@ Assignment 4/
 │   ├── Information/
 │   │   ├── Assignment 4 _ News topic classification.pdf
 │   │   └── Assignment_Explanation.md
-│   └── Backup/
-│       └── transformer.py
+│   ├── Backup/
+│   │   └── transformer.py
+│   └── Report/
+│       ├── Assignment4_Report.md  (보고서 본문 초안, 영어)
+│       └── Report.md       (보고서 뼈대, 영어, 상세판)
 ├── Data/
 │   ├── train.csv / validation.csv / test.csv
 │   ├── data_check.py
@@ -65,6 +68,8 @@ Assignment 4/
 | `Docs/Information/Assignment 4 _ News topic classification.pdf` | 과제 원본 설명 |
 | `Docs/Information/Assignment_Explanation.md` | 과제 PDF를 핵심만, 이해하기 쉽게 정리한 문서 |
 | `Docs/Backup/` | 원본 코드 백업. 직접 수정하지 않는다. |
+| `Docs/Report/Assignment4_Report.md` | 보고서 본문 초안 (영어, Word 5~8쪽 목표). 사용자가 준 목차를 따랐다. 그림·코드 자리는 `[Figure N: 경로]` + 캡션으로 표시해 Word에서 직접 넣는다. |
+| `Docs/Report/Report.md` | 보고서 뼈대 (영어, Assignment 1 보고서 형식). 표의 숫자는 결과 csv에서 채웠고, `> ✏️` 블록은 쓸 내용 메모다. 그림은 이 파일 기준 상대 경로로 연결했다. |
 | `Docs/Backup/transformer.py` | 수업 lab10(week13) 코드 원본. IMDb 감성 분류용 Transformer이며, 실험 1의 출발점이다. |
 | `Data/` | AG News 데이터. train / validation / test csv (컬럼 `text`, `label`). 모든 실험이 이 split을 공유한다. validation은 원본 train의 10%를 클래스 비율 유지(stratified), seed 42로 분리했다. |
 | `Data/DataAnalysis.md` | 데이터 심층 분석 결과 (길이, 잡음, 출처 태그, 단어 사전, 클래스 간 유사도, 중복 등)와 실험에 반영할 결정 사항 |
